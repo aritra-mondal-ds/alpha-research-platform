@@ -1,7 +1,7 @@
 # Multi-Asset ML Trading Bot — Complete Replication Guide
 
 **Authors:** Aritra MONDAL + Claude
-**Stack:** Python 3.11 | Windows | i5-12400F | RTX 3060 12GB | 16GB RAM  
+**Stack:** Python 3.11 | Windows | Auto-detected CUDA GPU (optional; CPU fallback) | 16GB RAM  
 **Date Completed:** May 2026  
 **Status:** Production prototype — all 9 phases complete
 
@@ -90,7 +90,7 @@ pip install stable-baselines3[extra] gymnasium
 ### 2.4 Hardware
 
 Developed and tested on:
-- **GPU:** NVIDIA GeForce RTX 3060 (12.88 GB VRAM)
+- **GPU:** Auto-detected CUDA GPU device (optional; CPU fallback supported)
 - **CUDA:** 12.1
 - **OS:** Windows 11
 

@@ -8,7 +8,7 @@ Classes:
     +1 → LONG
 
 Key design decisions:
-    - GPU acceleration via device='cuda' (RTX 3060 12GB)
+    - GPU acceleration via device='cuda' (auto-detected CUDA GPU)
     - Class imbalance handled via inverse-frequency sample weights
     - Optuna tunes on VALIDATION set only — test set never touched
     - SHAP for reliable feature importance

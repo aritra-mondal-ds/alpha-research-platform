@@ -228,7 +228,7 @@ def generate_report(
     _l("| --- | --- |")
     _l("| Python | 3.11.15 |")
     _l("| PyTorch | 2.3.0+cu121 |")
-    _l("| GPU | NVIDIA RTX 3060 (12.88 GB VRAM) |")
+    _l("| GPU | Auto-detected CUDA GPU (or CPU fallback) |")
     _l("| CUDA | 12.1 |")
     _l("| XGBoost | 3.2.0 |")
 

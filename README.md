@@ -1,8 +1,8 @@
 # Quantitative Alpha Research Platform (`alpha-research-platform`)
 
-> An institutional-grade quantitative research, feature engineering, and machine learning platform for multi-asset statistical arbitrage and directional alpha generation. Designed for rigorous out-of-sample validation, zero-leakage cross-validation, and seamless model serialization for live execution.
+> An institutional-grade quantitative research, feature engineering, and machine learning platform for multi-asset statistical arbitrage and directional alpha generation. Designed for rigorous out-of-sample validation, purged & embargoed walk-forward cross-validation designed to prevent lookahead and label-overlap leakage, and seamless model serialization for live execution.
 
-**Tech Stack:** Python 3.11 · LightGBM · XGBoost · Optuna · PyTorch · Marcos López de Prado Methodologies · Apache Arrow / Parquet · MLflow · Loguru
+**Tech Stack:** Python 3.11 · CCXT · yfinance · MT5 · LightGBM · XGBoost · LSTM (PyTorch) · PPO (RL) · Optuna · Apache Arrow / Parquet · MLflow
 
 ---
 
@@ -13,7 +13,7 @@ This repository serves as the **offline quantitative research and alpha modeling
 | Domain | Institutional Quantitative Engineering Standard |
 |---|---|
 | **Data Engineering** | Multi-source ingestion (Binance via CCXT, Yahoo Finance, MetaTrader 5 tick history), UTC-aligned timestamps, multi-timeframe forward-fill without lookahead, compressed Parquet caching |
-| **Feature Engineering** | 73 reproducible features; automatic zero-volume synthetic proxies for FX; automated stationarity filtering removing price-level biases |
+| **Feature Engineering** | 73+ volatility-scaled alpha indicators; automatic zero-volume synthetic proxies for FX; automated stationarity filtering removing price-level biases |
 | **Labeling Methodology** | **Triple-Barrier Method** (Marcos López de Prado) scaling upper/lower barriers dynamically with local ATR/volatility ($\sigma_t$) |
 | **Cross-Validation** | **Purged & Embargoed Walk-Forward Cross-Validation** (eliminating label overlap leakage across train/validation/test folds) |
 | **Model Architectures** | **LightGBM** (CPU-optimized, histogram binning, zero platform dependency) & **XGBoost** (GPU-accelerated, anti-overfitting regularizers) |
@@ -34,7 +34,7 @@ alpha-research-platform/
 │       ├── data/                  ← Ingestion (CCXT, MT5), loader, temporal splitter
 │       ├── features/
 │       │   ├── pipeline.py        ← End-to-end feature orchestration & daily macro merge
-│       │   ├── technical.py       ← 73 technical indicators with zero-volume fallbacks
+│       │   ├── technical.py       ← 73+ volatility-scaled alpha indicators with zero-volume fallbacks
 │       │   ├── patterns.py        ← Vectorized candlestick pattern recognition
 │       │   └── target.py          ← Dynamic Triple-Barrier Method & continuous return targets
 │       ├── models/
@@ -71,7 +71,7 @@ alpha-research-platform/
 * **Pitfall:** Standard rolling walk-forward splits cause **label leakage**. If a label looks $H$ bars into the future, samples within the final $H$ bars of the training set are labeled using prices that occurred inside the test set.
 * **Quant Standard:** `WalkForwardValidator` enforces strict **purging**:
   $$\text{Train}_{\text{purged}} = \text{Train}_{0 \,:\, T_{\text{end}} - H}$$
-  The boundary between internal validation sets for early stopping is likewise purged, guaranteeing zero lookahead contamination.
+  The boundary between internal validation sets for early stopping is likewise purged, designed to prevent lookahead and label-overlap leakage.
 
 ### 4. Stationarity Enforcement
 * **Pitfall:** Feeding absolute price-level indicators (`ema_50`, `vwap`, `bb_upper`) into tree models causes memorization of price levels rather than regime dynamics.
@@ -109,8 +109,8 @@ In the spirit of institutional quantitative research, negative results and regim
 
 ```bash
 # Clone the repository
-git clone https://github.com/aritra-mondal-ds/TradingBot.git qresearch-engine
-cd qresearch-engine
+git clone https://github.com/aritra-mondal-ds/alpha-research-platform.git
+cd alpha-research-platform
 
 # Create virtual environment
 conda create -n quant-research python=3.11 -y
@@ -128,7 +128,7 @@ cd crypto
 # 1. Download historical bars from Binance
 python main.py --mode fetch
 
-# 2. Compute 73-feature matrix with Triple-Barrier labels
+# 2. Compute 73+ volatility-scaled alpha indicator matrix with Triple-Barrier labels
 python main.py --mode features
 
 # 3. Train CPU LightGBM model with Optuna hyperparameter optimization
@@ -153,4 +153,4 @@ python main.py --mode compare
 
 Models trained in this research repository export serializable artifacts (`model.txt` / `model.json` + `meta.json`) into `models/`. These are ingested directly by the sister repository:
 
-👉 **[`mt5-execution-gateway`](../TradingBotMT5)**: Production asynchronous MetaTrader 5 execution engine featuring live socket reconnection, broker position reconciliation, and drawdown circuit breakers.
+👉 **[`mt5-execution-gateway`](https://github.com/aritra-mondal-ds/mt5-execution-gateway)**: Production asynchronous MetaTrader 5 execution engine featuring live socket reconnection, broker position reconciliation, and drawdown circuit breakers.

@@ -12,7 +12,7 @@ Training notes:
     - VecNormalize on observations (not rewards) — financial rewards
       are already on a sensible scale via log returns
     - EvalCallback saves the best model based on mean episode reward
-    - Policy network runs on CUDA (RTX 3060)
+    - Policy network runs on CUDA (auto-detected GPU device)
     - CPU handles the 4 env workers (i5-12400F)
 
 PPO hyperparameters rationale:
@@ -162,7 +162,7 @@ class PPOTradingAgent:
             policy_kwargs = dict(net_arch=[256, 256]),
             verbose       = 1,
             seed          = cfg.RANDOM_SEED,
-            device        = "cuda",    # RTX 3060 for policy network
+            device        = "cuda",    # auto-detected CUDA GPU device for policy network
         )
 
         # ── Callbacks ─────────────────────────────────────────────────────────

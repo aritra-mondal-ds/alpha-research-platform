@@ -12,7 +12,7 @@ Key differences vs XGBoost:
     - Captures temporal dependencies across 60 bars (2.5 days of 1h data)
     - Learns sequential patterns: e.g. "RSI rising + EMA converging over time"
     - More data-hungry — benefits from the full 35k training rows
-    - GPU acceleration via CUDA (RTX 3060)
+    - GPU acceleration via CUDA (auto-detected GPU device)
 
 Lookahead contract:
     Each window [t-59 .. t] predicts the label at t.
@@ -138,7 +138,7 @@ class LSTMTradingModel:
         hidden_size: int   = 128,
         num_layers:  int   = 2,
         dropout:     float = 0.3,
-        batch_size:  int   = 512,    # RTX 3060 12GB handles this comfortably
+        batch_size:  int   = 512,    # tune based on available CUDA GPU VRAM
         max_epochs:  int   = 60,
         lr:          float = 1e-3,
         patience:    int   = 10,     # early stopping patience

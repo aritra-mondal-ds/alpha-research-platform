@@ -86,3 +86,8 @@ dmypy.json
 data/
 output/
 logs/
+
+# Experiment tracking & local databases
+*.db
+*.sqlite*
+mlruns/
